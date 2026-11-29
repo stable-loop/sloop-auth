@@ -1,6 +1,6 @@
 # sloop-auth
 
-Authentication and documentation controllers, views, and layouts for Rails applications.
+Authentication controllers and views for Rails applications.
 
 ## Installation
 
@@ -30,6 +30,7 @@ This copies the authentication files required by the host application:
 
 - `db/migrate/20261127172027_devise_create_users.rb`
 - `db/migrate/20261127172028_add_fields_to_user.rb`
+- `db/migrate/20261127172029_add_name_to_users.rb`
 - `app/policies/application_policy.rb`
 - `app/models/user.rb`
 - `spec/models/user_spec.rb`
@@ -43,11 +44,6 @@ replaced. After copying them, the command runs:
 bin/rails db:migrate
 ```
 
-The command removes the generated `application.html.erb`, `mailer.html.erb`,
-`mailer.text.erb`, and `pwa/manifest.json.erb` view files when present.
-It also creates empty `app/assets/images/nav_dark.png` and
-`app/assets/images/nav_light.png` files when needed.
-
 It also adds the Devise and Google sign-in routes directly to
 `config/routes.rb` if they are not already present:
 
@@ -60,12 +56,12 @@ devise_for :users, controllers: {
 post "users/google_sign_in", to: "users/google_sign_ins#create"
 ```
 
-The initializer also adds the documentation routes and the authenticated root
-for `DocsController`.
+Documentation pages, layouts, PWA, localization and pricing are provided by
+`sloop-base`. Install it and run `bundle exec sloop-base skeleton` in the host
+application if those features are needed.
 
 ## Included controllers
 
-- `DocsController`
 - `Users::GoogleSignInsController`
 - `Users::OmniauthCallbacksController`
 - `Users::RegistrationsController`
@@ -77,10 +73,6 @@ Google OAuth, password complexity validation, and `User.from_google`.
 ## Included views
 
 - Devise views under `app/views/devise`
-- Documentation views and partials under `app/views/docs`
-- `application` and `docs` layouts
-- Layout partials for the navbar, settings, footer, flash messages, JavaScript, and metadata
-- Layout component partial `layouts/components/_peer_link`
 - Data partials used by the navbar
 
 The engine gives Devise controllers priority for the Devise views supplied by the gem without changing view lookup priority for the host application's other controllers.

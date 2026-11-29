@@ -1,7 +1,6 @@
 #!/usr/bin/env ruby
 
 require "fileutils"
-require "json"
 require "rbconfig"
 
 FILES = [
@@ -32,28 +31,6 @@ FILES = [
   [
     "templates/spec/factories/users.rb",
     "spec/factories/users.rb"
-  ],
-  [
-    "templates/config/features.yml",
-    "config/features.yml"
-  ]
-].freeze
-
-REMOVE_FILES = [
-  "app/views/layouts/application.html.erb",
-  "app/views/layouts/mailer.html.erb",
-  "app/views/layouts/mailer.text.erb",
-  "app/views/pwa/manifest.json.erb"
-].freeze
-
-ASSET_FILES = [
-  [
-    "app/assets/images/nav_dark.png",
-    "app/assets/images/nav_dark.png"
-  ],
-  [
-    "app/assets/images/nav_light.png",
-    "app/assets/images/nav_light.png"
   ]
 ].freeze
 
@@ -65,20 +42,6 @@ AUTHENTICATION_ROUTES = <<-RUBY
   }
   post "users/google_sign_in", to: "users/google_sign_ins#create"
 RUBY
-DOCUMENTATION_ROUTES = <<-RUBY
-  authenticated :user do
-    root "docs#index", as: :authenticated_root
-  end
-  root "docs#landing"
-  get :about, to: "docs#about"
-  get :pricing, to: "docs#pricing"
-  get :downloads, to: "docs#downloads"
-  get :docs, to: "docs#index"
-RUBY
-LOCALE_ROUTE = '  get "/locale/:id" => "locale#switch"'
-SASS_GEM_PATH = '$(bundle show sloop-auth 2>/dev/null || printf ../sloop-auth)/app/assets/stylesheets'
-SASS_LOAD_PATH = "--load-path=#{SASS_GEM_PATH}"
-SASS_WATCH_PATH = "\"#{SASS_GEM_PATH}\""
 
 unless ARGV == ["init"]
   warn "Usage: sloop-auth init"
@@ -96,69 +59,19 @@ FILES.each do |source, destination|
   puts "Copied #{source} to #{destination}"
 end
 
-REMOVE_FILES.each do |relative_path|
-  path = File.join(host_root, relative_path)
-  next unless File.file?(path)
-
-  FileUtils.rm(path)
-  puts "Removed #{path}"
-end
-
-ASSET_FILES.each do |source, relative_path|
-  source = File.join(File.expand_path("..", __dir__), source)
-  path = File.join(host_root, relative_path)
-  next if File.file?(path) && File.size(path).positive?
-
-  FileUtils.mkdir_p(File.dirname(path))
-  FileUtils.cp(source, path)
-  puts "Copied #{source} to #{path}"
-end
-
 routes_path = File.join(host_root, "config/routes.rb")
 abort "Routes file not found: #{routes_path}" unless File.file?(routes_path)
 
 routes = File.read(routes_path)
 routes_to_add = []
 routes_to_add << AUTHENTICATION_ROUTES.rstrip unless routes.include?(AUTHENTICATION_ROUTES)
-routes_to_add << DOCUMENTATION_ROUTES.rstrip unless routes.include?(DOCUMENTATION_ROUTES)
-routes_to_add << LOCALE_ROUTE unless routes.include?(LOCALE_ROUTE)
 
 unless routes_to_add.empty?
-  updated_routes = routes.sub(/\nend\s*\z/, "\n#{routes_to_add.join("\n")}\nend\n")
+  updated_routes = routes.sub(/(Rails\.application\.routes\.draw\s+do[^\n]*\n)/, "\\1#{routes_to_add.join("\n")}\n")
   abort "Could not find the Rails routes block in #{routes_path}" if updated_routes == routes
 
   File.write(routes_path, updated_routes)
-  puts "Added authentication and documentation routes to #{routes_path}"
-end
-
-package_path = File.join(host_root, "package.json")
-if File.file?(package_path)
-  package = JSON.parse(File.read(package_path))
-  scripts = package.fetch("scripts", {})
-
-  if scripts["build:css:compile"] && !scripts["build:css:compile"].include?(SASS_LOAD_PATH)
-    scripts["build:css:compile"] = "#{scripts["build:css:compile"]} #{SASS_LOAD_PATH}"
-  end
-
-  if scripts["watch:css"] && !scripts["watch:css"].include?(SASS_GEM_PATH)
-    scripts["watch:css"] = scripts["watch:css"].sub(
-      "--ext scss",
-      "--watch #{SASS_WATCH_PATH} --ext scss"
-    )
-  end
-
-  File.write(package_path, "#{JSON.pretty_generate(package)}\n")
-  puts "Configured sloop-auth SCSS in #{package_path}"
-end
-
-stylesheet_path = Dir[File.join(host_root, "app/assets/stylesheets/application*.scss")].first
-if stylesheet_path
-  stylesheet = File.read(stylesheet_path)
-  unless stylesheet.include?("@import 'sloop_auth/docs';")
-    stylesheet = "#{stylesheet.rstrip}\n@import 'sloop_auth/docs';\n"
-    File.write(stylesheet_path, stylesheet)
-    puts "Imported sloop-auth SCSS in #{stylesheet_path}"
-  end
+  puts "Added authentication routes to #{routes_path}"
 end
 
 rails = File.expand_path("bin/rails", host_root)

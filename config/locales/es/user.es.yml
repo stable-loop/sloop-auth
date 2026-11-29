@@ -1,5 +1,6 @@
 es:
   user:
+    profile: "Perfil"
     sign_in: "Entrar"
     sign_in_with: "Entra con"
     exit: "Salir"
