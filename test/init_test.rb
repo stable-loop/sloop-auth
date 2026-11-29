@@ -33,8 +33,11 @@ class InitTest < Minitest::Test
 
   def test_auth_routes_precede_skeleton_and_are_idempotent
     2.times do
-      _, stderr, status = Open3.capture3(RbConfig.ruby, EXECUTABLE, "init", chdir: @directory)
+      stdout, stderr, status = Open3.capture3(RbConfig.ruby, EXECUTABLE, "init", chdir: @directory)
       assert status.success?, stderr
+      assert_includes stdout, "google_oauth_client_id"
+      assert_includes stdout, "google_oauth_client_secret"
+      assert_includes stdout, "google_oauth_refresh_token"
     end
     routes = File.read(File.join(@directory, "config/routes.rb"))
     assert_equal 1, routes.scan("devise_for :users").length

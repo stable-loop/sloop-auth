@@ -44,6 +44,12 @@ replaced. After copying them, the command runs:
 bin/rails db:migrate
 ```
 
+After a successful migration, it reminds you to configure the project's
+`google_oauth_client_id`, `google_oauth_client_secret`, and
+`google_oauth_refresh_token` in the host application's credentials. Create the
+OAuth client in Google Cloud Console and obtain the refresh token through OAuth
+authorization.
+
 It also adds the Devise and Google sign-in routes directly to
 `config/routes.rb` if they are not already present:
 

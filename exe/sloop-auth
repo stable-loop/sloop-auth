@@ -79,3 +79,11 @@ rails = "rails" unless File.executable?(rails)
 
 puts "\n> #{rails} db:migrate"
 abort "Command failed: db:migrate" unless system(RbConfig.ruby, rails, "db:migrate")
+
+puts <<~NOTICE
+
+  Next step: Configure google_oauth_client_id, google_oauth_client_secret, and
+  google_oauth_refresh_token for this project. Create the OAuth client in Google
+  Cloud Console and obtain the refresh token through OAuth authorization, then
+  add the values to the host application's credentials.
+NOTICE

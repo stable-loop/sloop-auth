@@ -1,4 +1,15 @@
 en:
+  activerecord:
+    attributes:
+      user:
+        password: "Password"
+    errors:
+      models:
+        user:
+          attributes:
+            password:
+              too_short: "must be at least %{count} characters"
+              too_weak: "must include an uppercase letter, a lowercase letter, a number, and a symbol"
   user:
     profile: "Profile"
     sign_in: "Sign in"

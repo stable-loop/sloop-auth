@@ -1,4 +1,15 @@
 es:
+  activerecord:
+    attributes:
+      user:
+        password: "Contraseña"
+    errors:
+      models:
+        user:
+          attributes:
+            password:
+              too_short: "debe tener al menos %{count} caracteres"
+              too_weak: "debe incluir una mayúscula, una minúscula, un número y un símbolo"
   user:
     profile: "Perfil"
     sign_in: "Entrar"
