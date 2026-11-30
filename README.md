@@ -16,7 +16,7 @@ Install the dependencies:
 bundle install
 ```
 
-The gem loads Devise, Haml, Google OAuth2, and OmniAuth Rails CSRF protection. Its Devise initializer is loaded by the engine, including the host application's `Cred` Google OAuth credentials.
+The gem loads Devise, Pundit, Haml, Google OAuth2, and OmniAuth Rails CSRF protection. Its Devise initializer is loaded by the engine, including the host application's `Cred` Google OAuth credentials.
 
 ## Initialization
 
