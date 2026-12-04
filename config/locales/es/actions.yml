@@ -1,0 +1,16 @@
+es:
+  actions:
+    index: "Volver al listado"
+    show: "Ver"
+    edit: "Editar"
+    new: "Nuevo"
+    no_records: "No se encontraron registros."
+    save: "Guardar"
+    ask_confirmation: "¿Estás seguro?"
+    delete: "Eliminar"
+    impersonate: "Suplantar usuario"
+    stop_impersonating: "Dejar de suplantar"
+    success:
+      create: "%{record} se ha creado correctamente."
+      update: "%{record} se ha actualizado correctamente."
+      delete: "%{record} se ha eliminado correctamente."

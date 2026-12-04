@@ -1,0 +1,16 @@
+en:
+  actions:
+    index: "Back to list"
+    show: "Show"
+    edit: "Edit"
+    new: "New"
+    no_records: "No records found."
+    save: "Save"
+    ask_confirmation: "Are you sure?"
+    delete: "Delete"
+    impersonate: "Impersonate user"
+    stop_impersonating: "Stop impersonating"
+    success:
+      create: "%{record} was created successfully."
+      update: "%{record} was updated successfully."
+      delete: "%{record} was deleted successfully."
